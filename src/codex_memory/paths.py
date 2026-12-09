@@ -76,7 +76,11 @@ def require_safe_file(
     if allow_disappearance and require_exists:
         raise ValueError("a required file cannot allow disappearance")
     require_safe_directory(trusted_parent)
-    if path.parent != trusted_parent or path_is_redirect(path):
+    if path.parent != trusted_parent:
+        raise RuntimePathError(f"unsafe runtime file redirect: {path.name}")
+    if path_is_redirect(path):
+        if allow_disappearance and _missing_ephemeral_leaf(path, trusted_parent):
+            return path
         raise RuntimePathError(f"unsafe runtime file redirect: {path.name}")
     try:
         details = path.lstat()
@@ -85,6 +89,8 @@ def require_safe_file(
             raise RuntimePathError(f"runtime file is missing: {path.name}")
         return path
     except OSError as exc:
+        if allow_disappearance and _missing_ephemeral_leaf(path, trusted_parent):
+            return path
         raise RuntimePathError(f"runtime file is unavailable: {path.name}") from exc
     if not stat.S_ISREG(details.st_mode):
         raise RuntimePathError(f"unsafe runtime path is not a file: {path.name}")
@@ -96,6 +102,8 @@ def require_safe_file(
             return path
         raise RuntimePathError(f"runtime file cannot be resolved: {path.name}") from exc
     except OSError as exc:
+        if allow_disappearance and _missing_ephemeral_leaf(path, trusted_parent):
+            return path
         raise RuntimePathError(f"runtime file cannot be resolved: {path.name}") from exc
     if resolved.parent != parent or not resolved.is_relative_to(parent):
         if allow_disappearance and _missing_ephemeral_leaf(path, trusted_parent):

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -348,15 +349,35 @@ def connect_database(path: Path, *, busy_timeout_ms: int = 5000) -> sqlite3.Conn
     """Open a caller-owned SQLite connection configured for durable storage."""
     if isinstance(busy_timeout_ms, bool) or not isinstance(busy_timeout_ms, int) or not 0 <= busy_timeout_ms <= 5000:
         raise ValueError("busy_timeout_ms must be between zero and 5000")
+    deadline = time.monotonic() + busy_timeout_ms / 1000
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path, isolation_level=None, timeout=busy_timeout_ms / 1000)
-    connection.row_factory = sqlite3.Row
-    connection.execute(f"PRAGMA busy_timeout={busy_timeout_ms}")
-    connection.execute("PRAGMA journal_mode=WAL")
-    connection.execute("PRAGMA synchronous=FULL")
-    connection.execute("PRAGMA foreign_keys=ON")
-    connection.execute("PRAGMA recursive_triggers=ON")
-    return connection
+    try:
+        connection.row_factory = sqlite3.Row
+        while True:
+            remaining_ms = max(0, int((deadline - time.monotonic()) * 1000))
+            connection.execute(f"PRAGMA busy_timeout={remaining_ms}")
+            try:
+                connection.execute("PRAGMA journal_mode=WAL")
+                break
+            except sqlite3.OperationalError as error:
+                # Concurrent first open can return SQLITE_BUSY immediately for
+                # the DELETE-to-WAL transition, without using SQLite's handler.
+                # Repeat only this idempotent setup statement within the one
+                # original budget; never replay a ledger write or another error.
+                code = getattr(error, "sqlite_errorcode", None)
+                remaining = deadline - time.monotonic()
+                if not isinstance(code, int) or code & 0xff != sqlite3.SQLITE_BUSY or remaining <= 0:
+                    raise
+                time.sleep(min(.005, remaining))
+        connection.execute(f"PRAGMA busy_timeout={busy_timeout_ms}")
+        connection.execute("PRAGMA synchronous=FULL")
+        connection.execute("PRAGMA foreign_keys=ON")
+        connection.execute("PRAGMA recursive_triggers=ON")
+        return connection
+    except BaseException:
+        connection.close()
+        raise
 
 
 def migrate_database(connection: sqlite3.Connection) -> None:

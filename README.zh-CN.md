@@ -2,6 +2,8 @@
 
 面向编程智能体的本地记忆与上下文恢复系统，目前主要对接 Codex。
 
+当前源码版本为 `0.1.0a1+hippo.preview.1`。可选的 `codex-memory-hook cognitive` 接口支持证据引用、经验复核和任务接续。详见[认知接口说明与示例](docs/COGNITIVE.md)。
+
 [![Alpha checks](https://github.com/tsuchiyang/hippocampus-runtime/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tsuchiyang/hippocampus-runtime/actions/workflows/ci.yml)
 
 [English](README.md) · [无 Hook 快速试用](docs/QUICKSTART.md) · [安装、备份与停用](docs/OPERATIONS.md) · [测试范围](docs/TESTING.md)

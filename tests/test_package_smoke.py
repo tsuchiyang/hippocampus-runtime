@@ -2,4 +2,4 @@ from codex_memory import __version__
 
 
 def test_package_exposes_version() -> None:
-    assert __version__ == "0.1.0a1"
+    assert __version__ == "0.1.0a1+hippo.preview.1"

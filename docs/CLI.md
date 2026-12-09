@@ -74,3 +74,9 @@ contracts and must not be used to bypass default-off behavior.
 
 Diagnostics are intentionally bounded. A nonzero command is a failure/refusal,
 not an invitation to ignore the error or to change canonical data by hand.
+
+## Cognitive Runtime
+
+The opt-in `cognitive` command uses a separate JSON entry point for evidence,
+learning, applicability and task continuation. See the [Cognitive Runtime](COGNITIVE.md)
+contract and examples.

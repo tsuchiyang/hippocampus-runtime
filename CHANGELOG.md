@@ -1,5 +1,10 @@
 # Hippocampus Runtime changelog
 
+## 0.1.0a1+hippo.preview.1 — Hippo Desktop Preview
+
+- Give the evidence-bound Runtime a separate distribution identity for the
+  Desktop Preview. Retain the distribution name, imports, CLI and data schema.
+
 ## 0.1.0a1 — Alpha preparation
 
 - Adopt Hippocampus Runtime（海马体）as the public name; keep the distribution

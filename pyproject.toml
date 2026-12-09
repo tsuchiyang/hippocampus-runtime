@@ -1,6 +1,6 @@
 [project]
 name = "codex-memory-runtime"
-version = "0.1.0a1"
+version = "0.1.0a1+hippo.preview.1"
 description = "Hippocampus Runtime: experimental local memory and compaction recovery for Codex"
 readme = "README.md"
 license = "MIT"
