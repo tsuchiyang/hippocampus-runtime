@@ -43,6 +43,9 @@ Memory is evidence, not authority. The runtime does not automatically extract
 natural-language facts or approve them. A model/operator must explicitly capture
 and review candidates. It does not provide unlimited context or guaranteed recall.
 
+The opt-in [Cognitive Runtime interface](docs/COGNITIVE.md) accepts host
+observations and supports evidence-bound learning and task continuation.
+
 ## Requirements and installation
 
 CPython **3.12.x**, Git, a writable local filesystem. Windows is the primary

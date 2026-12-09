@@ -111,6 +111,18 @@ def main(
     output_stream = sys.stdout if stdout is None else stdout
     error_stream = sys.stderr if stderr is None else stderr
 
+    if arguments and arguments[0] == "cognitive":
+        from codex_memory.cognitive.cli import run_command
+
+        try:
+            if len(arguments) != 2:
+                raise ValueError("a cognitive operation is required")
+            raw = _read_hook_input(input_stream)
+        except (ValueError, HookInputError, UnicodeError, OSError):
+            error_stream.write("codex-memory-hook: cognitive request refused\n")
+            return 2
+        return run_command(arguments[1], raw, _resolve_repo_root, output_stream, error_stream)
+
     if arguments and arguments[0] == "retrieval":
         from codex_memory.retrieval.cli import run_retrieval_command
 
